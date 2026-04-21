@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圆柱表面积探究 — 交互式课件</title>
+<style>
+:root{--y:#F59E0B;--g:#27AE60;--r:#E74C3C;--p:#2E86AB;--a:#F18F01;--bg:#F0F6FA;--c:#fff;--t:#2C3E50;--t2:#7F8C8D}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--t);overflow-x:hidden}
+.hd{background:linear-gradient(135deg,#2E86AB,#1B5E7D);color:#fff;padding:10px 16px;text-align:center;position:relative}
+.hd h1{font-size:17px;letter-spacing:1px}.hd p{font-size:10px;opacity:.8;margin-top:2px}
+.hd .rst{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;padding:4px 10px;border-radius:6px;font-size:9px;cursor:pointer;transition:all .15s}
+.hd .rst:hover{background:rgba(255,255,255,.35)}
+.mn{display:flex;gap:10px;padding:10px;max-width:1120px;margin:0 auto}
+@media(max-width:768px){.mn{flex-direction:column}}
+.pn{background:var(--c);border-radius:12px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.lt{flex:0 0 320px;overflow-y:auto;max-height:calc(100vh - 70px)}
+.rt{flex:1;min-width:0}
+canvas{width:100%;border-radius:10px;display:block;background:#FAFCFE}
+.nav{display:flex;gap:0;margin-bottom:8px;border-radius:10px;overflow:hidden;border:2px solid #E0E6ED}
+.nt{flex:1;padding:7px 2px;text-align:center;cursor:pointer;font-size:9px;font-weight:700;transition:all .2s;border-right:1px solid #E0E6ED}
+.nt:last-child{border-right:none}
+.nt .ni{font-size:13px;display:block;margin-bottom:1px}
+.nt.ny{background:#FFF8E1;color:#B8860B}.nt.ny.on{background:#F59E0B;color:#fff;box-shadow:inset 0 -3px 0 #D97706}
+.nt.ng{background:#E8F5E9;color:#2E7D32}.nt.ng.on{background:#27AE60;color:#fff;box-shadow:inset 0 -3px 0 #1E8449}
+.nt.nr{background:#FFF5F5;color:#C62828}.nt.nr.on{background:#E74C3C;color:#fff;box-shadow:inset 0 -3px 0 #C0392B}
+.cg{margin-bottom:5px}.cl{font-size:10px;color:var(--t2);margin-bottom:1px;display:flex;justify-content:space-between}.cl b{color:var(--p);font-size:12px}
+input[type=range]{width:100%;height:5px;-webkit-appearance:none;appearance:none;background:#E0E6ED;border-radius:3px;margin:2px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--p);cursor:pointer}
+.br{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.bt{flex:1;padding:6px 0;border-radius:7px;border:none;font-size:10px;font-weight:600;cursor:pointer;min-width:50px;transition:all .15s}
+.bt:hover{opacity:.85;transform:translateY(-1px)}
+.b1{background:var(--p);color:#fff}.b2{background:#E8F4FD;color:var(--p);border:1px solid #A3D5FF}
+.b3{background:var(--a);color:#fff}.b4{background:var(--g);color:#fff}.b5{background:var(--r);color:#fff}
+.qa{background:#FFFBF0;border:2px solid #FFD54F;border-radius:9px;padding:7px;margin-top:5px}
+.qa .q{font-weight:700;color:#E65100;font-size:11px;margin-bottom:3px;line-height:1.5}
+.opts{display:flex;gap:3px;flex-wrap:wrap}
+.opt{flex:1;min-width:50px;padding:5px 2px;border-radius:6px;border:2px solid #FFD54F;background:#fff;cursor:pointer;text-align:center;font-size:10px;font-weight:600;transition:all .15s}
+.opt:hover{background:#FFF8E1}.opt.ok{border-color:var(--g);background:#E8F5E9;color:var(--g)}.opt.no{border-color:var(--r);background:#FFEBEE;color:var(--r);opacity:.5}
+.fb{margin-top:4px;padding:4px 6px;border-radius:6px;font-size:10px;line-height:1.5;display:none}
+.fb.show{display:block;animation:fi .3s}.fb.good{background:#E8F5E9;color:#2E7D32;border:1px solid #A5D6A7}.fb.hint{background:#FFF3E0;color:#E65100;border:1px solid #FFB74D}
+.progress{display:flex;gap:2px;margin-bottom:5px}.dot{width:16px;height:4px;border-radius:2px;background:#E0E6ED;transition:all .2s}.dot.done{background:var(--g)}.dot.cur{background:var(--p)}
+.tip{background:#FFF8E1;border-radius:6px;padding:4px 6px;margin-top:5px;font-size:9px;color:#8D6E00;border:1px solid #FFE082;line-height:1.4}
+.tag{display:inline-block;padding:1px 6px;border-radius:8px;font-size:8px;font-weight:700;color:#fff;margin:2px 1px}
+.tag-b{background:#5B9BD5}.tag-g{background:#70AD47}.tag-p{background:#7B68EE}.tag-o{background:#F59E0B}
+.scene{background:linear-gradient(135deg,#FFF7ED,#FFF3E0);border:2px solid #FFB74D;border-radius:9px;padding:8px;margin-bottom:6px;font-size:11px;line-height:1.6}
+.scene .tt{font-weight:700;color:#E65100;font-size:12px;margin-bottom:2px}
+.pbox{background:#F0FFF0;border:2px solid var(--g);border-radius:9px;padding:6px;margin-top:5px}
+.ps{display:flex;align-items:center;gap:4px;padding:2px 0;font-size:10px}
+.ps .n{width:16px;height:16px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0}
+.inp{width:100%;padding:5px;border:2px solid #FFD54F;border-radius:6px;font-size:11px;resize:none;font-family:inherit;line-height:1.4}
+.inp:focus{outline:none;border-color:var(--p)}
+.tc{background:#F0F8FF;border:1px solid #B8D4E8;border-radius:7px;padding:5px;margin-top:4px;font-size:10px;line-height:1.4;cursor:pointer;transition:all .15s}
+.tc:hover{background:#E3F0FA}.tc.on{border-color:var(--p);background:#E8F4FD}
+.tbl{width:100%;border-collapse:collapse;font-size:9px;margin-top:3px}
+.tbl th{background:#F0F6FA;padding:2px;border:1px solid #E0E6ED;font-weight:600}
+.tbl td{padding:2px;text-align:center;border:1px solid #E0E6ED}
+.sub{display:flex;gap:2px;margin:4px 0}
+.sub div{flex:1;padding:4px;border-radius:6px;text-align:center;cursor:pointer;font-size:9px;font-weight:600;border:2px solid #E0E6ED;background:#fff;transition:all .15s}
+.sub div.on{border-color:var(--r);background:#FFF5F5}
+@keyframes fi{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="hd"><h1>🔷 圆柱表面积探究</h1><p>人机认知分层 × 深度学习 · 做数学 · 说数学 · 教数学</p><button class="rst" onclick="resetAll()">🔄 重新开始</button></div>
+<div class="mn">
+<div class="pn lt" id="L"></div>
+<div class="pn rt"><canvas id="cv" width="1200" height="900"></canvas></div>
+</div>
+<script>
+// ===== STATE =====
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=1200,H=900,PI=Math.PI;
+let layer='yellow',r=4,h=6,rW=4,rH=6;
+let gStep=0,dStep=-1,phase='scene';
+let animP=0,animating=false,aid=null,rotEdge='long';
+let cutPts=[],isCut=false,cutDone=false;
+let unfoldP=1,records=[],ans={},redMode='calc',greenTask=0;
+
+function stop(){if(aid){cancelAnimationFrame(aid);aid=null;}animating=false;}
+function anim(sp,cb){stop();animP=0;animating=true;(function s(){animP+=sp;if(animP>=1){animP=1;animating=false;}draw();if(animating)aid=requestAnimationFrame(s);else if(cb)cb();})();}
+function up(){renderL();draw();}
+
+// ===== CANVAS EVENTS =====
+function pos(e){const rc=cv.getBoundingClientRect();return{x:(e.clientX-rc.left)*W/rc.width,y:(e.clientY-rc.top)*H/rc.height};}
+function cylB(){const sc=30,rr=r*sc,hh=h*sc;return{l:W/2-rr,r:W/2+rr,t:H/2-hh/2,b:H/2+hh/2,cx:W/2,cy:H/2,rr,hh};}
+
+cv.addEventListener('mousedown',e=>{
+  if(layer!=='yellow'||dStep!==1||cutDone||animating)return;
+  const p=pos(e),b=cylB();
+  if(p.x<b.l-20||p.x>b.r+20||p.y<b.t-20||p.y>b.b+20)return;
+  isCut=true;cutPts=[p];draw();
+});
+cv.addEventListener('mousemove',e=>{if(!isCut)return;cutPts.push(pos(e));draw();});
+cv.addEventListener('mouseup',()=>{if(!isCut)return;isCut=false;if(cutPts.length>=3){cutPts=smooth(cutPts);cutDone=true;renderL();}draw();});
+cv.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];cv.dispatchEvent(new MouseEvent('mousedown',{clientX:t.clientX,clientY:t.clientY}));},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];cv.dispatchEvent(new MouseEvent('mousemove',{clientX:t.clientX,clientY:t.clientY}));},{passive:false});
+cv.addEventListener('touchend',()=>cv.dispatchEvent(new MouseEvent('mouseup')));
+
+cv.addEventListener('click',function(e){
+  if(layer!=='yellow'||dStep!==0)return;
+  const p=pos(e),sc=38,rr=r*sc,hh=h*sc,ey=rr*.35,cx=W/2,cy=H/2;
+  if(!ans.faces)ans.faces=[];
+  const dx=p.x-cx,dy=p.y-cy;
+  if(Math.abs(dy+hh/2)<ey*1.5&&(dx*dx/(rr*rr)+(dy+hh/2)*(dy+hh/2)/(ey*ey*4))<1.5&&!ans.faces.includes('上底'))
+    {ans.faces.push('上底');renderL();draw();}
+  else if(Math.abs(dy-hh/2)<ey*1.5&&(dx*dx/(rr*rr)+(dy-hh/2)*(dy-hh/2)/(ey*ey*4))<1.5&&!ans.faces.includes('下底'))
+    {ans.faces.push('下底');renderL();draw();}
+  else if(p.x>=cx-rr-10&&p.x<=cx+rr+10&&p.y>=cy-hh/2&&p.y<=cy+hh/2&&!ans.faces.includes('侧面'))
+    {ans.faces.push('侧面');renderL();draw();}
+});
+
+function smooth(pts){
+  if(pts.length<3)return pts;
+  const step=Math.max(1,Math.floor(pts.length/20));
+  let s=[pts[0]];for(let i=step;i<pts.length-1;i+=step)s.push(pts[i]);s.push(pts[pts.length-1]);
+  const f=s[0],l=s[s.length-1],dx=l.x-f.x,dy=l.y-f.y,len=Math.sqrt(dx*dx+dy*dy);
+  let mx=0;s.forEach(p=>{const t=Math.max(0,Math.min(1,((p.x-f.x)*dx+(p.y-f.y)*dy)/(len*len||1)));
+    const d=Math.sqrt((p.x-f.x-t*dx)**2+(p.y-f.y-t*dy)**2);if(d>mx)mx=d;});
+  if(mx<30)return[f,l];
+  let o=[s[0]];for(let i=1;i<s.length-1;i++)o.push({x:(s[i-1].x+s[i].x+s[i+1].x)/3,y:(s[i-1].y+s[i].y+s[i+1].y)/3});
+  o.push(s[s.length-1]);return o;
+}
+</script>
+<script>
+// ===== LEFT PANEL =====
+function renderL(){
+  let s='<div class="nav">';
+  [{id:'yellow',c:'ny',i:'🟡',l:'AI辅助层',sub:'Scaffolding'},
+   {id:'green',c:'ng',i:'🟢',l:'AI代劳层',sub:'Delegation'},
+   {id:'red',c:'nr',i:'🔴',l:'自主思维层',sub:'Autonomy'}].forEach(t=>{
+    s+='<div class="nt '+t.c+(layer===t.id?' on':'')+'" onclick="setLayer(\''+t.id+'\')">';
+    s+='<span class="ni">'+t.i+'</span>'+t.l+'</div>';
+  });
+  s+='</div>';
+  if(layer==='yellow')s+=renderYellow();
+  else if(layer==='green')s+=renderGreen();
+  else s+=renderRed();
+  document.getElementById('L').innerHTML=s;
+}
+
+// ===== YELLOW: AI辅助层 =====
+function renderYellow(){
+  let s='';
+  if(phase==='scene'){
+    s+='<div class="scene"><div class="tt">📦 给圆柱形水杯做"外衣"</div>';
+    s+='小明要给一个圆柱形水杯做一件贴纸"外衣"，把整个杯子包起来。<br><br>';
+    s+='<b>问题：需要多大的贴纸？</b><br>';
+    s+='→ 需要知道圆柱的<b>表面积</b>！</div>';
+    if(!ans.faceThink){
+      s+='<div class="qa"><div class="q">🤔 要包住整个水杯，你觉得需要算哪些面的面积？</div>';
+      s+='<textarea class="inp" id="faceThinkI" rows="2" placeholder="想一想，水杯有哪些面？分别是什么形状？"></textarea>';
+      s+='<div class="br"><button class="bt b3" onclick="checkFaceThink()">提交我的想法</button></div></div>';
+    }
+    if(ans.faceThink==='hint')s+='<div class="fb hint show">摸一摸你的水杯——上面、下面、还有周围一圈，分别是什么形状？🤔</div>';
+    if(ans.faceThink==='ok'){
+      s+='<div class="fb good show">✅ 你的想法：'+ans.faceThinkTxt+'<br>没错，圆柱有上底、下底和侧面。底面是圆，侧面是弯的——弯的面怎么算？带着这个问题去探究！</div>';
+      s+='<div class="br"><button class="bt b3" onclick="phase=\'gen\';up()">开始探究 →</button></div>';
+    }
+    return s;
+  }
+  if(phase==='gen'){
+    s+='<div style="font-size:11px;font-weight:700;color:var(--y);margin-bottom:4px">🟡 圆柱怎么来的？点动成线→线动成面→旋转成体</div>';
+    s+='<div class="cg"><div class="cl">宽 <b>'+rW+'</b></div><input type="range" min="1" max="8" step="0.5" value="'+rW+'" oninput="rW=+this.value;up()"></div>';
+    s+='<div class="cg"><div class="cl">高 <b>'+rH+'</b></div><input type="range" min="2" max="10" step="0.5" value="'+rH+'" oninput="rH=+this.value;up()"></div>';
+    if(gStep<2){
+      s+='<span class="tag tag-b">维度升维</span>';
+      s+='<div class="br"><button class="bt b3" onclick="playG()">▶ 播放</button><button class="bt b1" onclick="nextG()">下一步 →</button></div>';
+    } else {
+      s+='<span class="tag tag-g">控制变量</span>';
+      s+='<div class="qa"><div class="q">🤔 绕长边和短边旋转，圆柱一样大吗？</div>';
+      s+='<div class="br"><button class="bt b1" onclick="rotL()">绕长边</button><button class="bt b5" onclick="rotS()">绕短边</button><button class="bt b3" onclick="rotBoth()">👀 对比</button></div></div>';
+      s+='<div class="qa" style="margin-top:4px"><div class="q">💡 长方形旋转→圆柱。反过来，把圆柱"拆开"能变回什么？</div>';
+      s+='<div class="br"><button class="bt b4" onclick="startD()">去拆开看看 →</button></div></div>';
+    }
+    return s;
+  }
+  // Discovery phase
+  s+='<div style="font-size:11px;font-weight:700;color:var(--y);margin-bottom:3px">🟡 自己发现公式</div>';
+  s+='<div class="progress">';for(let i=0;i<9;i++)s+='<div class="dot'+(i<dStep?' done':i===dStep?' cur':'')+'"></div>';s+='</div>';
+  s+='<div class="cg"><div class="cl">r <b>'+r+'</b></div><input type="range" min="1" max="6" step="0.5" value="'+r+'" oninput="r=+this.value;up()"></div>';
+  s+='<div class="cg"><div class="cl">h <b>'+h+'</b></div><input type="range" min="2" max="10" step="0.5" value="'+h+'" oninput="h=+this.value;up()"></div>';
+  s+=renderStep();
+  return s;
+}
+</script>
+<script>
+// ===== DISCOVERY STEPS =====
+function renderStep(){
+  let s='';
+  // Step 0: Mark faces + side追问
+  if(dStep===0){
+    s+='<div class="qa"><div class="q">👆 点击右边圆柱上的每一个面！</div>';
+    const f=ans.faces||[];
+    s+='<div style="display:flex;gap:3px;margin:3px 0;flex-wrap:wrap">';
+    f.forEach(x=>{s+='<span style="background:'+(x==='侧面'?'rgba(241,143,1,.6)':'rgba(46,134,171,.6)')+';color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600">'+x+'</span>';});
+    s+='</div>';
+    if(f.length>0&&f.length<3)s+='<div class="fb hint show">还有面没找到！🤔</div>';
+    if(f.includes('侧面')&&!ans.sideOk){
+      s+='<div class="qa" style="margin-top:4px"><div class="q">你点的侧面，它是平的还是弯的？</div><div class="opts">';
+      ['平的','弯的'].forEach(o=>{s+='<div class="opt'+(ans.sideQ===o?(o==='弯的'?' ok':' no'):'')+'" onclick="A(\'sideQ\',\''+o+'\')">'+o+'</div>';});
+      s+='</div>';
+      if(ans.sideQ==='平的')s+='<div class="fb hint show">用手摸摸看，侧面能贴平在桌上吗？🤔</div>';
+      if(ans.sideQ==='弯的'){
+        s+='<div class="fb good show">✅ 弯曲的面能直接算面积吗？</div>';
+        s+='<div class="opts" style="margin-top:3px">';
+        ['能','不能，需要展开'].forEach(o=>{s+='<div class="opt'+(ans.canCalc===o?(o==='不能，需要展开'?' ok':' no'):'')+'" onclick="A(\'canCalc\',\''+o+'\')">'+o+'</div>';});
+        s+='</div>';
+        if(ans.canCalc==='能')s+='<div class="fb hint show">弯曲的面没有长和宽，怎么算？🤔</div>';
+        if(ans.canCalc==='不能，需要展开'){ans.sideOk=true;renderL();}
+      }
+    }
+    if(f.length>=3&&ans.sideOk){
+      // 唤醒旧经验：开放式输入，不给选项
+      if(!ans.recalled){
+        // 第一步：弯的面怎么办？（开放式）
+        if(!ans.bendPlan){
+          s+='<div class="qa" style="margin-top:4px"><div class="q">🤔 侧面是弯的，没法直接算面积。你打算怎么办？</div>';
+          s+='<textarea class="inp" id="bendPlanI" rows="2" placeholder="写下你的想法……"></textarea>';
+          s+='<div class="br"><button class="bt b4" onclick="checkBendPlan()">提交我的想法</button></div></div>';
+        }
+        if(ans.bendPlan==='hint')s+='<div class="fb hint show">想想看，能不能把弯的面变成平的面？怎么变？🤔</div>';
+        if(ans.bendPlan==='ok'){
+          s+='<div class="fb good show">✅ 你的想法：'+ans.bendPlanTxt+'</div>';
+          // 第二步：和第6章有什么联系？（开放式）
+          if(!ans.linkOld){
+            s+='<div class="qa" style="margin-top:4px"><div class="q"><span class="tag tag-p">类比迁移</span> 第6章学圆面积时，圆也是弯的。当时我们是怎么解决的？你的方法和当时有什么相似之处？</div>';
+            s+='<textarea class="inp" id="linkOldI" rows="2" placeholder="回忆一下第6章的经验……"></textarea>';
+            s+='<div class="br"><button class="bt b4" onclick="checkLinkOld()">提交</button></div></div>';
+          }
+          if(ans.linkOld==='hint')s+='<div class="fb hint show">第6章：圆是弯的→切成扇形→拼成长方形。现在侧面也是弯的，能不能也变成平的？🤔</div>';
+          if(ans.linkOld==='ok'){
+            s+='<div class="fb good show">✅ 你的发现：'+ans.linkOldTxt+'</div>';
+            // 第三步：总结——以直代曲（系统给出，作为学生思考后的提炼）
+            s+='<div style="background:#E8F5E9;border:2px solid #A5D6A7;border-radius:8px;padding:7px;margin-top:4px;font-size:11px;line-height:1.6">';
+            s+='<b>📝 数学思想提炼：</b><br>';
+            s+='圆面积：弯的圆→切开拼成→长方形<br>';
+            s+='圆柱侧面：弯的面→剪开展平→平面图形<br>';
+            s+='这种把<b>弯的变成直的</b>来计算的方法，数学上叫做<b>"以直代曲"</b>。<br>';
+            s+='你刚才自己想到的方法，就是以直代曲！</div>';
+            ans.recalled=true;
+          }
+        }
+      }
+      if(ans.recalled){
+        s+='<div class="br" style="margin-top:5px"><button class="bt b4" onclick="dStep=1;cutDone=false;animP=0;ans.cutAngle=0;ans.cutN=0;up()">✂️ 去试试怎么剪 →</button></div>';
+      }
+    }
+    s+='</div>';
+  }
+  // Step 1: Cut with angle control
+  if(dStep===1){
+    s+='<span class="tag tag-p">化曲为直</span>';
+    s+='<div class="qa"><div class="q">✂️ 调整剪刀角度，沿侧面剪一刀！</div>';
+    s+='<div style="font-size:10px;color:#888;margin:3px 0">0°=竖直沿母线，角度越大越斜</div>';
+    s+='<div class="cg"><div class="cl">剪刀角度 <b>'+(ans.cutAngle||0)+'°</b></div>';
+    s+='<input type="range" min="-60" max="60" step="5" value="'+(ans.cutAngle||0)+'" oninput="ans.cutAngle=+this.value;animP=0;up()"></div>';
+    s+='<div class="br"><button class="bt b3" onclick="playCut()">▶ 剪开展平</button></div></div>';
+    if(ans.cutSeen){
+      s+='<div class="br"><button class="bt b2" onclick="ans.cutSeen=false;animP=0;up()">🔄 换个角度再试</button></div>';
+      if((ans.cutN||0)>=2){
+        // 开放式：观察对比
+        if(!ans.compareOk){
+          s+='<div class="qa" style="margin-top:4px"><div class="q">你试了不同角度的剪法。观察一下：两次展开的结果有什么相同？有什么不同？</div>';
+          s+='<textarea class="inp" id="compareI" rows="2" placeholder="写下你的观察……"></textarea>';
+          s+='<div class="br"><button class="bt b4" onclick="checkCompare()">提交观察</button></div></div>';
+        }
+        if(ans.compareOk==='hint')s+='<div class="fb hint show">看看形状一样吗？面积呢？🤔</div>';
+        if(ans.compareOk==='ok'){
+          s+='<div class="fb good show">✅ 你的观察：'+ans.compareTxt+'</div>';
+          // 开放式：哪种最容易算？为什么？
+          if(!ans.easyOk){
+            s+='<div class="qa" style="margin-top:4px"><div class="q">你觉得哪种角度剪出来的形状最容易算面积？为什么？</div>';
+            s+='<textarea class="inp" id="easyI" rows="2" placeholder="哪种最容易算？理由是……"></textarea>';
+            s+='<div class="br"><button class="bt b4" onclick="checkEasy()">提交</button></div></div>';
+          }
+          if(ans.easyOk==='hint')s+='<div class="fb hint show">想想哪种形状你学过面积公式？长方形？平行四边形？🤔</div>';
+          if(ans.easyOk==='ok'){
+            s+='<div class="fb good show">✅ 你的判断：'+ans.easyTxt+'</div>';
+            // 开放式：为什么沿母线剪一定是长方形？
+            if(!ans.whyRectOk){
+              s+='<div class="qa" style="margin-top:4px"><div class="q">🤔 深度思考：沿母线（竖直）剪开后，为什么展开一定是长方形？四个角为什么都是直角？</div>';
+              s+='<div style="font-size:10px;color:#888;margin:3px 0">提示：想想母线的方向和底面边缘的方向……</div>';
+              s+='<textarea class="inp" id="whyRectI" rows="2" placeholder="写下你的推理……"></textarea>';
+              s+='<div class="br"><button class="bt b4" onclick="checkWhyRect()">提交</button></div></div>';
+            }
+            if(ans.whyRectOk==='hint')s+='<div class="fb hint show">母线是竖直的，底面周长是水平的。两条互相垂直的线展开后会怎样？🤔</div>';
+            if(ans.whyRectOk==='ok'){
+              s+='<div class="fb good show">✅ 你的推理：'+ans.whyRectTxt+'</div>';
+              s+='<div style="background:#E8F5E9;border:2px solid #A5D6A7;border-radius:8px;padding:7px;margin-top:4px;font-size:11px;line-height:1.6">';
+              s+='<b>📝 小结：</b>母线⊥底面周长 → 展开后四个角都是直角 → 一定是长方形！<br>';
+              s+='<span class="tag tag-p">转化思想</span> 形状变了，面积不变。把弯曲的面变成平面来算——<b>以直代曲</b>。</div>';
+              s+='<div class="br"><button class="bt b1" onclick="dStep=2;unfoldP=1;up()">继续 → 发现规律</button></div>';
+            }
+          }
+        }
+      } else {
+        s+='<div class="tip">💡 试试不同角度（0°、30°、-45°），至少试2种，对比展开后的形状！</div>';
+      }
+    }
+  }
+  // Step 2: Discover length = circumference
+  if(dStep===2){
+    s+='<span class="tag tag-o">实验发现</span>';
+    s+='<div class="qa"><div class="q">📏 做一个实验：长方形的"长"到底等于什么？</div>';
+    s+='<div style="font-size:10px;color:#666;line-height:1.6;margin:3px 0">';
+    s+='<b>操作步骤：</b><br>';
+    s+='① 拖动上面的 r 滑块，改变半径<br>';
+    s+='② 点"记录当前数据"，把数据记下来<br>';
+    s+='③ 再改 r，再记录，一共记3组<br>';
+    s+='④ 观察表格中"长"和"2πr"两列的关系</div></div>';
+    const mD=ans.mD||[];
+    if(mD.length<3)s+='<div class="br"><button class="bt b3" onclick="recM()">📏 记录当前数据</button></div>';
+    if(mD.length>0){
+      s+='<table class="tbl"><tr><th>r</th><th>h</th><th>长</th><th>2πr</th><th>h值</th></tr>';
+      mD.forEach(d=>{s+='<tr><td>'+d.r+'</td><td>'+d.h+'</td><td style="color:var(--a);font-weight:700">'+d.len+'</td><td style="color:var(--p)">'+d.circ+'</td><td>'+d.h+'</td></tr>';});
+      s+='</table>';
+    }
+    if(mD.length>=3&&!ans.fL){
+      s+='<div class="qa" style="margin-top:4px"><div class="q">你发现了什么？长方形的"长"等于圆柱的什么？</div>';
+      s+='<textarea class="inp" id="findL" rows="2" placeholder="用自己的话写一写你的发现……"></textarea>';
+      s+='<div class="br"><button class="bt b4" onclick="checkFindL()">提交我的发现</button></div></div>';
+    }
+    if(ans.fL===false)s+='<div class="fb hint show">再看看"长"那一列和"2πr"那一列，有什么关系？提示：周长、2πr</div>';
+    if(ans.fL===true){
+      s+='<div class="fb good show">✅ 你的发现：'+ans.fLt+'<br>长 = 底面周长 = 2πr</div>';
+      // 硬伤2修复：卷回去验证
+      if(!ans.rollBack){
+        s+='<div class="qa" style="margin-top:4px"><div class="q">🔄 逆向验证：如果把这个长方形卷回去，长边会怎样？</div>';
+        s+='<div style="font-size:10px;color:#888;margin:3px 0">想象把长方形的长边弯成一个圈……</div>';
+        s+='<div class="opts">';
+        ['长边恰好围成底面一圈','长边比底面周长长','长边比底面周长短'].forEach(o=>{
+          s+='<div class="opt'+(ans.rollQ===o?(o==='长边恰好围成底面一圈'?' ok':' no'):'')+'" onclick="A(\'rollQ\',\''+o+'\')">'+o+'</div>';});
+        s+='</div>';
+        if(ans.rollQ&&ans.rollQ!=='长边恰好围成底面一圈')s+='<div class="fb hint show">如果长边不等于周长，卷回去就合不拢或者重叠了🤔</div>';
+        if(ans.rollQ==='长边恰好围成底面一圈'){ans.rollBack=true;renderL();}
+        s+='</div>';
+      }
+      if(ans.rollBack){
+        s+='<div class="fb good show">✅ 长边卷回去恰好围成一圈 = 底面周长。<br>这就是<b>长=2πr</b>的本质原因！</div>';
+        s+='<div class="br"><button class="bt b1" onclick="dStep=3;up()">继续 → 宽=？</button></div>';
+      }
+    }
+    s+='</div>';
+  }
+  // Step 3: Discover width = h
+  if(dStep===3){
+    s+='<div class="qa"><div class="q">📏 "宽"等于什么？看数据中"宽"和"h值"那两列：</div>';
+    const mD=ans.mD||[];
+    if(mD.length>0){
+      s+='<table class="tbl"><tr><th>宽</th><th>h</th></tr>';
+      mD.forEach(d=>{s+='<tr><td style="color:var(--a);font-weight:700">'+d.w+'</td><td style="color:var(--p);font-weight:700">'+d.h+'</td></tr>';});
+      s+='</table>';
+    }
+    if(!ans.fW){
+      s+='<textarea class="inp" id="findW" rows="2" placeholder="宽等于什么？写你的发现……"></textarea>';
+      s+='<div class="br"><button class="bt b4" onclick="checkFindW()">提交</button></div>';
+    }
+    if(ans.fW===false)s+='<div class="fb hint show">对比"宽"和"h"两列数据，它们有什么关系？</div>';
+    if(ans.fW===true){s+='<div class="fb good show">✅ '+ans.fWt+'<br>宽 = 高 h！</div>';
+      s+='<div class="br"><button class="bt b1" onclick="dStep=4;up()">继续 → 猜S侧公式</button></div>';}
+    s+='</div>';
+  }
+  // Step 4: Guess formula + verify
+  if(dStep===4){
+    s+='<span class="tag tag-o">猜想验证</span>';
+    s+='<div class="qa"><div class="q">🧪 侧面积 = ？选一个猜想，用数据验证：</div><div class="opts" style="margin:3px 0">';
+    ['底面周长×高','πr×h','2πr×h','πr²×h'].forEach(o=>{
+      let c='opt';if(ans.gF===o)c+=(o==='底面周长×高'||o==='2πr×h'?' ok':' no');
+      s+='<div class="'+c+'" onclick="guessF(\''+o+'\')">'+o+'</div>';});
+    s+='</div>';
+    if(ans.gF){
+      const ok=(ans.gF==='底面周长×高'||ans.gF==='2πr×h');
+      s+='<table class="tbl"><tr><th>r</th><th>h</th><th>实际S侧</th><th>你的公式</th><th>✓</th></tr>';
+      [[2,5],[3,4],[5,3]].forEach(([tr,th])=>{
+        const a=2*PI*tr*th;let g=0;
+        if(ans.gF==='底面周长×高'||ans.gF==='2πr×h')g=2*PI*tr*th;
+        else if(ans.gF==='πr×h')g=PI*tr*th;else g=PI*tr*tr*th;
+        const m=Math.abs(a-g)<.1;
+        s+='<tr><td>'+tr+'</td><td>'+th+'</td><td>'+a.toFixed(1)+'</td><td style="color:'+(m?'var(--g)':'var(--r)')+'">'+g.toFixed(1)+'</td><td>'+(m?'✅':'❌')+'</td></tr>';
+      });s+='</table>';
+      if(!ok)s+='<div class="fb hint show">数据对不上！面积 = 长 × 宽 🤔</div>';
+      else{s+='<div class="fb good show">✅ S侧 = 2πrh</div>';
+        s+='<div class="br"><button class="bt b1" onclick="dStep=5;up()">继续 → 算S表</button></div>';}
+    }
+    s+='</div>';
+  }
+  // Step 5: Calculate S表
+  if(dStep===5){
+    const sb=PI*r*r,ss=2*PI*r*h;
+    s+='<div class="qa"><div class="q">3个面加起来，S表 = ？</div>';
+    s+='<div style="background:#F8F8FF;border-radius:5px;padding:4px;margin:3px 0;font-size:10px;line-height:1.6">';
+    s+='上底 = <b>'+sb.toFixed(2)+'</b>　下底 = <b>'+sb.toFixed(2)+'</b>　侧 = <b>'+ss.toFixed(2)+'</b></div>';
+    s+='<div style="display:flex;gap:3px;align-items:center;margin:3px 0"><b style="font-size:12px">S表=</b>';
+    s+='<input type="number" id="stI" step="0.01" style="flex:1;padding:5px;border:2px solid '+(ans.stOk===true?'var(--g)':ans.stOk===false?'var(--r)':'#FFD54F')+';border-radius:5px;font-size:13px;font-weight:700;text-align:center" value="'+(ans.stIn||'')+'" '+(ans.stOk===true?'disabled':'')+' placeholder="加起来"></div>';
+    if(ans.stOk!==true)s+='<div class="br"><button class="bt b3" onclick="checkSt()">验证</button></div>';
+    if(ans.stOk===false)s+='<div class="fb hint show">'+sb.toFixed(2)+' + '+sb.toFixed(2)+' + '+ss.toFixed(2)+' = ？</div>';
+    if(ans.stOk===true){s+='<div class="fb good show">✅ S表 = 2πr² + 2πrh = '+(2*sb+ss).toFixed(2)+'</div>';
+      s+='<div class="br"><button class="bt b4" onclick="dStep=6;up()">用数学语言表达 →</button></div>';}
+    s+='</div>';
+  }
+  // Step 6: Math language expression + 多元路径验证
+  if(dStep===6){
+    s+='<span class="tag tag-b">数学抽象</span><span class="tag tag-p">多元转化</span>';
+    s+='<div class="qa"><div class="q">📝 你通过展开法（三维→二维）得到了公式。现在用另一条路验证它！</div>';
+    // 路径选择
+    if(!ans.pathChoice){
+      s+='<div style="font-size:10px;color:#666;line-height:1.6;margin:4px 0">';
+      s+='<b>展开法</b>（你刚走过的路）：剪开侧面→长方形→S侧=2πrh<br>';
+      s+='<b>纵切法</b>（新路径）：把圆柱纵切拼成长方体，算长方体表面积<br>';
+      s+='试试纵切法，看结果是否一样！</div>';
+      s+='<div class="br"><button class="bt b3" onclick="ans.pathChoice=\'cut\';renderL()">🔪 试试纵切法</button></div>';
+    }
+    if(ans.pathChoice==='cut'){
+      // 纵切法交互
+      const sb=PI*r*r, ss=2*PI*r*h;
+      s+='<div style="background:#F0F8FF;border-radius:7px;padding:7px;margin:4px 0;font-size:10px;line-height:1.8;border:1px solid #B8D4E8">';
+      s+='<b>🔪 纵切法：</b>把圆柱底面切成若干份，纵切到底，拼成长方体<br>';
+      s+='长方体的长 = 底面半圆周长 = <b>πr = '+(PI*r).toFixed(2)+'</b><br>';
+      s+='长方体的宽 = 底面半径 = <b>r = '+r+'</b><br>';
+      s+='长方体的高 = 圆柱的高 = <b>h = '+h+'</b></div>';
+      // 让学生算长方体表面积
+      const boxS = 2*((PI*r)*r + (PI*r)*h + r*h);
+      s+='<div class="qa" style="margin-top:4px"><div class="q">这个长方体的表面积 = ？</div>';
+      s+='<div style="font-size:10px;color:#888">S长方体 = 2(长×宽 + 长×高 + 宽×高)</div>';
+      if(!ans.boxCalc){
+        s+='<div style="display:flex;gap:3px;align-items:center;margin:3px 0"><b>S = </b>';
+        s+='<input type="number" id="boxI" step="0.01" style="flex:1;padding:4px;border:2px solid #FFD54F;border-radius:5px;font-size:12px;font-weight:700;text-align:center" placeholder="?"></div>';
+        s+='<div class="br"><button class="bt b3" onclick="checkBox()">验证</button></div>';
+      }
+      if(ans.boxCalc===false)s+='<div class="fb hint show">S = 2('+( PI*r).toFixed(1)+'×'+r+' + '+(PI*r).toFixed(1)+'×'+h+' + '+r+'×'+h+') = '+boxS.toFixed(2)+'</div>';
+      if(ans.boxCalc===true){
+        s+='<div class="fb good show">✅ S长方体 = '+boxS.toFixed(2)+'</div>';
+        // 对比
+        const cylS = 2*sb + ss;
+        s+='<div class="qa" style="margin-top:4px"><div class="q">🤔 长方体表面积('+boxS.toFixed(2)+') ≠ 圆柱表面积('+cylS.toFixed(2)+')！为什么？</div>';
+        s+='<div style="font-size:10px;color:#888;margin:3px 0">提示：圆柱变成长方体后，多了什么？少了什么？</div>';
+        if(!ans.extraFace){
+          s+='<div class="opts">';
+          ['多了2个竖切面','少了2个底面','没有区别'].forEach(o=>{
+            s+='<div class="opt'+(ans.efQ===o?(o==='多了2个竖切面'?' ok':' no'):'')+'" onclick="A(\'efQ\',\''+o+'\')">'+o+'</div>';});
+          s+='</div>';
+          if(ans.efQ==='少了2个底面')s+='<div class="fb hint show">底面还在，只是被切开了🤔</div>';
+          if(ans.efQ==='没有区别')s+='<div class="fb hint show">数值不一样啊，一定有区别🤔</div>';
+          if(ans.efQ==='多了2个竖切面'){ans.extraFace=true;renderL();}
+        }
+        if(ans.extraFace){
+          const extra = 2*r*h;
+          s+='<div class="fb good show">✅ 纵切后多了2个面（每个 r×h）！<br>';
+          s+='S圆柱 = S长方体 - 2rh = '+boxS.toFixed(2)+' - '+extra.toFixed(2)+' = '+(boxS-extra).toFixed(2)+'<br>';
+          s+='= 2πr² + 2πrh ✅ <b>和展开法结果完全一致！</b></div>';
+          s+='<div class="tip"><span class="tag tag-p">深度理解</span> 两条不同的路，得到同一个公式——这说明公式是"对"的，不是巧合。<br>这就是数学的美：<b>多元转化，殊途同归</b>。</div>';
+          // 数学语言表达
+          s+='<div class="qa" style="margin-top:4px"><div class="q">📝 最后，用规范的数学语言写出公式：</div>';
+          s+='<textarea class="inp" id="mathExpr" rows="2" placeholder="圆柱的表面积等于……">'+(ans.mathExpr||'')+'</textarea>';
+          if(!ans.mathOk)s+='<div class="br"><button class="bt b4" onclick="checkMathExpr()">提交</button></div>';
+          if(ans.mathOk===false)s+='<div class="fb hint show">试试用"底面积""侧面积""周长"这些词🤔</div>';
+          if(ans.mathOk===true){
+            s+='<div class="fb good show">✅ 圆柱的表面积 = 2×底面积 + 侧面积 = 2πr² + 2πrh</div>';
+            // 直柱体统一公式 — 深度思考
+            if(!ans.unifyDone){
+              s+='<div class="qa" style="margin-top:4px"><div class="q"><span class="tag tag-p">结构统一</span> 换个角度看这个公式：</div>';
+              s+='<div style="font-size:10px;color:#666;line-height:1.8;margin:3px 0">';
+              s+='侧面积 = 2πrh = <b>底面周长 × 高</b><br>';
+              s+='S表 = <b>底面周长×高 + 2×底面积</b></div>';
+              s+='<div class="qa" style="margin-top:3px"><div class="q">🤔 长方体的表面积也能写成这个形式吗？</div>';
+              s+='<div style="font-size:10px;color:#888;margin:2px 0">长方体底面周长=2(a+b)，底面积=ab，高=h</div>';
+              s+='<div class="opts">';
+              ['能，S=2(a+b)h+2ab','不能，公式不一样','不确定'].forEach(o=>{
+                s+='<div class="opt'+(ans.unifyQ===o?(o==='能，S=2(a+b)h+2ab'?' ok':' no'):'')+'" onclick="A(\'unifyQ\',\''+o+'\')">'+o+'</div>';});
+              s+='</div>';
+              if(ans.unifyQ==='不能，公式不一样')s+='<div class="fb hint show">试试把长方体的S=2(ab+ah+bh)变形一下🤔</div>';
+              if(ans.unifyQ==='不确定')s+='<div class="fb hint show">2(ab+ah+bh) = 2(a+b)h + 2ab，试试展开验证🤔</div>';
+              if(ans.unifyQ==='能，S=2(a+b)h+2ab'){ans.unifyDone=true;renderL();}
+              s+='</div></div>';
+            }
+            if(ans.unifyDone){
+              s+='<div class="fb good show">✅ 所有直柱体的表面积都是同一个结构：<br><b style="font-size:12px">S表 = 底面周长×高 + 2×底面积</b><br>';
+              s+='长方体、正方体、圆柱——公式形式不同，底层逻辑完全一样！</div>';
+              s+='<div class="br"><button class="bt b4" onclick="dStep=7;up()">回到任务 →</button></div>';
+            }
+          }
+          s+='</div>';
+        }
+        s+='</div>';
+      }
+    }
+    s+='</div>';
+  }
+  // Step 7: Return to scene — apply formula
+  if(dStep===7){
+    const st=(PI*r*r*2+2*PI*r*h).toFixed(2);
+    s+='<div class="scene"><div class="tt">📦 回到任务</div>';
+    s+='你已经发现了公式：S表 = 2πr² + 2πrh<br>';
+    s+='水杯 r='+r+'cm, h='+h+'cm → 需要 <b>'+st+' cm²</b> 的贴纸！</div>';
+    s+='<div class="qa"><div class="q">🤔 回顾一下：你是怎么一步步得到这个公式的？</div>';
+    s+='<div style="font-size:10px;color:#666;line-height:1.6;margin:3px 0">';
+    s+='弯的面不能直接算 → ______ → 得到长方形 → 发现长=______ → 侧面积=______</div>';
+    if(!ans.reviewOk){
+      s+='<textarea class="inp" id="reviewI" rows="2" placeholder="用自己的话，把探究过程写一遍……"></textarea>';
+      s+='<div class="br"><button class="bt b4" onclick="checkReview()">提交</button></div>';
+    }
+    if(ans.reviewOk==='hint')s+='<div class="fb hint show">想想你做了哪些操作？剪开→展开→记录数据→发现规律→……🤔</div>';
+    if(ans.reviewOk==='ok'){
+      s+='<div class="fb good show">✅ '+ans.reviewTxt+'</div>';
+      s+='<div class="br"><button class="bt b4" onclick="dStep=8;up()">查看完整路径 →</button></div>';
+    }
+  }
+  // Step 8: Path review + 出题给同桌
+  if(dStep===8){
+    s+='<div style="font-size:28px;text-align:center">🏆</div>';
+    s+='<div style="text-align:center;font-weight:700;color:var(--g);font-size:12px">你的探究路径</div>';
+    s+='<div class="pbox">';
+    ['👆标记面+追问','✂️自由剪切','📏发现长=周长','📏发现宽=高','🧪猜想验证S侧','✏️自己算S表','📝数学语言表达','📦解决问题'].forEach((st,i)=>{
+      s+='<div class="ps"><div class="n">'+(i+1)+'</div><span>'+st+'</span></div>';
+      if(i<7)s+='<div style="margin-left:7px;color:var(--g);font-size:8px">↓</div>';
+    });
+    s+='</div>';
+    s+='<div style="background:#F0FFF0;border-radius:6px;padding:5px;margin-top:4px;text-align:center;font-family:monospace;font-size:14px;font-weight:700;color:var(--p)">S表 = 2πr² + 2πrh</div>';
+    // 出题给同桌
+    s+='<div class="qa" style="margin-top:5px"><div class="q">🎯 出一道题考考同桌！</div>';
+    s+='<div style="font-size:10px;color:#888;margin:2px 0">设定r和h，生成一道题：</div>';
+    s+='<div style="display:flex;gap:4px;margin:3px 0">';
+    s+='<div class="cg" style="flex:1;margin:0"><div class="cl">r <b>'+(ans.qR||3)+'</b></div><input type="range" min="1" max="8" step="1" value="'+(ans.qR||3)+'" oninput="ans.qR=+this.value;renderL()"></div>';
+    s+='<div class="cg" style="flex:1;margin:0"><div class="cl">h <b>'+(ans.qH||7)+'</b></div><input type="range" min="2" max="12" step="1" value="'+(ans.qH||7)+'" oninput="ans.qH=+this.value;renderL()"></div></div>';
+    const qr=ans.qR||3,qh=ans.qH||7,qst=(2*3.14*qr*qr+2*3.14*qr*qh).toFixed(2);
+    s+='<div style="background:#F8F8FF;border-radius:6px;padding:5px;font-size:11px;border:1px solid #E0E6ED">';
+    s+='<b>题目：</b>圆柱 r='+qr+'cm，h='+qh+'cm，求S表（π=3.14）<br>';
+    s+='<b style="color:var(--g)">答案：</b><span id="qAns" style="color:var(--g);cursor:pointer" onclick="this.textContent=\''+qst+' cm²\'">[点击查看]</span></div>';
+    s+='<div class="tip">把屏幕转给同桌，让TA算！你来判断对不对。</div></div>';
+    // 反思性迁移问题 — 升级版
+    s+='<div class="qa" style="margin-top:5px"><div class="q"><span class="tag tag-p">迁移思考</span> 今天的发现还能用在哪里？</div>';
+    s+='<div style="font-size:10px;color:#666;line-height:1.8;margin:3px 0">';
+    s+='<b>① 直柱体统一公式</b>：S表=底面周长×高+2×底面积<br>';
+    s+='　长方体、正方体、圆柱都适用——你能验证吗？<br>';
+    s+='<b>② 生活中的圆柱不都有2个底</b>：<br>';
+    s+='　0个底：水管、烟囱（只有侧面）<br>';
+    s+='　1个底：水桶、笔筒、厨师帽（侧面+1底）<br>';
+    s+='　2个底：罐头、鼓（侧面+2底）<br>';
+    s+='<b>③ 圆锥</b>的侧面展开后还是长方形吗？为什么？<br>';
+    s+='<b>④ "以直代曲"</b>在求圆面积时用过吗？怎么用的？</div>';
+    s+='<div class="tip">这些问题不用现在回答，带着它们去思考！</div></div>';
+    s+='<div class="tip" style="margin-top:4px">💡 切到 🟢AI代劳层 或 🔴自主思维层 继续！</div>';
+  }
+  return s;
+}
+</script>
+<script>
+// ===== GREEN: AI代劳层 =====
+function renderGreen(){
+  const sb=PI*r*r,ss=2*PI*r*h,st=2*sb+ss;
+  let s='<div style="font-size:11px;font-weight:700;color:var(--g);margin-bottom:4px">🟢 AI帮你画图算数</div>';
+  s+='<div class="cg"><div class="cl">r <b>'+r.toFixed(1)+'</b></div><input type="range" min="1" max="8" step="0.1" value="'+r+'" oninput="r=+this.value;unfoldP=1;up()"></div>';
+  s+='<div class="cg"><div class="cl">h <b>'+h.toFixed(1)+'</b></div><input type="range" min="1" max="12" step="0.1" value="'+h+'" oninput="h=+this.value;unfoldP=1;up()"></div>';
+  s+='<div style="background:#F8FBFF;border-radius:6px;padding:5px;border:1px solid #E0E6ED;font-size:10px">';
+  s+='<div style="display:flex;justify-content:space-between;padding:2px 0">S底（一个）<b style="color:var(--p)">'+sb.toFixed(2)+'</b></div>';
+  s+='<div style="display:flex;justify-content:space-between;padding:2px 0">S侧<b style="color:var(--a)">'+ss.toFixed(2)+'</b></div>';
+  s+='<div style="display:flex;justify-content:space-between;padding:2px 0;font-size:12px;border-top:1px solid #eee;padding-top:3px">S表<b style="color:var(--a)">'+st.toFixed(2)+'</b></div></div>';
+  s+='<div class="br"><button class="bt b4" onclick="startUnfold()">▶ 展开动画</button><button class="bt b2" onclick="recD()">📝 记录数据</button></div>';
+  if(records.length>0){
+    s+='<table class="tbl" style="margin-top:4px"><tr><th>#</th><th>r</th><th>h</th><th>S表</th></tr>';
+    records.forEach((rc,i)=>{s+='<tr><td>'+(i+1)+'</td><td>'+rc.r+'</td><td>'+rc.h+'</td><td>'+rc.st+'</td></tr>';});
+    s+='</table>';
+  }
+  s+='<div style="font-size:10px;font-weight:700;color:var(--p);margin-top:6px">📋 探究任务</div>';
+  const tasks=[
+    {q:'固定 h=6，r 从1到6，记录6组。S表和r什么关系？'},
+    {q:'🔥 r=3,h=10 vs r=5,h=6，哪个S表大？先猜再算！',hot:true},
+    {q:'无盖笔筒 r=3,h=10，需要多少材料？（只有1个底+侧面）'}
+  ];
+  tasks.forEach((t,i)=>{
+    s+='<div class="tc'+(greenTask===i?' on':'')+'" onclick="greenTask='+i+';renderL()" style="'+(t.hot?'border-color:var(--r);background:#FFF5F5':'')+'">📌 '+(i+1)+'：'+t.q+'</div>';
+  });
+  // Task-specific hints
+  if(greenTask===1){
+    s+='<div class="qa" style="margin-top:4px"><div class="q">先猜：哪个更大？</div><div class="opts">';
+    ['r=3,h=10大','r=5,h=6大','一样大'].forEach(o=>{
+      const a1=2*PI*3*3+2*PI*3*10,a2=2*PI*5*5+2*PI*5*6;
+      const correct=a2>a1?'r=5,h=6大':'r=3,h=10大';
+      s+='<div class="opt'+(ans.gg===o?(o===correct?' ok':' no'):'')+'" onclick="A(\'gg\',\''+o+'\')">'+o+'</div>';
+    });s+='</div>';
+    if(ans.gg){
+      const a1=(2*PI*3*3+2*PI*3*10).toFixed(1),a2=(2*PI*5*5+2*PI*5*6).toFixed(1);
+      s+='<div class="fb show '+(ans.gg==='r=5,h=6大'?'good':'hint')+'">r=3,h=10 → S表='+a1+'<br>r=5,h=6 → S表='+a2+'<br>r=5的更大！底面积增长比侧面积减少更快。</div>';
+    }
+    s+='</div>';
+  }
+  return s;
+}
+</script>
+<script>
+// ===== RED: 自主思维层 =====
+function renderRed(){
+  let s='<div style="font-size:11px;font-weight:700;color:var(--r);margin-bottom:4px">🔴 纯靠自己！</div>';
+  s+='<div class="sub">';
+  [{id:'calc',l:'✏️基础算'},{id:'variant',l:'🔄变式题'},{id:'judge',l:'⚖️审判AI'}].forEach(t=>{
+    s+='<div'+(redMode===t.id?' class="on"':'')+' onclick="redMode=\''+t.id+'\';renderL()">'+t.l+'</div>';
+  });
+  s+='</div>';
+  if(redMode==='calc')s+=renderCalc();
+  else if(redMode==='variant')s+=renderVariant();
+  else s+=renderJudge();
+  return s;
+}
+
+// 基础算
+function renderCalc(){
+  let s='';
+  if(!ans.cR){ans.cR=Math.floor(Math.random()*5)+2;ans.cH=Math.floor(Math.random()*8)+3;ans.cSub=false;ans.cIn='';ans.cOk=null;}
+  s+='<div class="qa"><div class="q">r = '+ans.cR+'，h = '+ans.cH+'，求S表（π=3.14）</div>';
+  s+='<div style="display:flex;gap:3px;align-items:center;margin:4px 0"><b>S表 =</b>';
+  s+='<input type="number" id="cI" step="0.01" style="flex:1;padding:5px;border:2px solid '+(ans.cOk===true?'var(--g)':ans.cOk===false?'var(--r)':'#FFD54F')+';border-radius:5px;font-size:13px;font-weight:700;text-align:center" value="'+(ans.cIn||'')+'" '+(ans.cSub?'disabled':'')+' placeholder="?"></div>';
+  if(!ans.cSub)s+='<div class="br"><button class="bt b5" onclick="subCalc()">提交</button></div>';
+  else{
+    const c3=2*3.14*ans.cR*ans.cR+2*3.14*ans.cR*ans.cH;
+    if(ans.cOk)s+='<div class="fb good show">✅ 正确！'+c3.toFixed(2)+' cm²</div>';
+    else s+='<div class="fb hint show">❌ 正确答案：'+c3.toFixed(2)+' cm²<br>S表 = 2×3.14×'+ans.cR+'² + 2×3.14×'+ans.cR+'×'+ans.cH+'</div>';
+    s+='<div class="br"><button class="bt b2" onclick="newCalc()">🔄 再来一题</button></div>';
+  }
+  s+='</div>';
+  return s;
+}
+
+// 变式题 (按0底/1底/2底分类)
+function renderVariant(){
+  let s='';
+  if(!ans.vQ){
+    const t=Math.floor(Math.random()*4);
+    if(t===0){ans.vType=0;ans.vQ='逆向求r：侧面积 62.8 cm²，h=5cm，求 r（π=3.14）';ans.vA=2;ans.vU='cm';ans.vH='S侧=2πrh → r=S侧÷(2πh)=62.8÷(2×3.14×5)=2';}
+    else if(t===1){ans.vType=1;ans.vQ='🪣 1个底：无盖水桶，底面周长 12.56cm，h=8cm，需要多少材料？（π=3.14）';ans.vA=113.04;ans.vU='cm²';ans.vH='无盖=1底+侧。C=2πr→r=2，S=πr²+Ch=12.56+100.48=113.04';}
+    else if(t===2){ans.vType=2;ans.vQ='🔪 切割：r=3, h=8 的圆柱沿高切成两半，表面积增加多少？';ans.vA=96;ans.vU='cm²';ans.vH='增加2个长方形，每个 2r×h=6×8=48，共增加96';}
+    else{ans.vType=3;ans.vQ='🔧 0个底：通风管 r=5cm, h=20cm，需要多少铁皮？（只有侧面，π=3.14）';ans.vA=628;ans.vU='cm²';ans.vH='0底=只有侧面。S=2πrh=2×3.14×5×20=628';}
+    ans.vSub=false;ans.vIn='';ans.vOk=null;
+  }
+  s+='<span class="tag tag-p">'+['逆向求r','1底：无盖','切割圆柱','0底：只有侧面'][ans.vType]+'</span>';
+  s+='<div class="qa"><div class="q">🔄 '+ans.vQ+'</div>';
+  s+='<div style="display:flex;gap:3px;align-items:center;margin:4px 0"><b>答：</b>';
+  s+='<input type="number" id="vI" step="0.01" style="flex:1;padding:5px;border:2px solid '+(ans.vOk===true?'var(--g)':ans.vOk===false?'var(--r)':'#FFD54F')+';border-radius:5px;font-size:13px;font-weight:700;text-align:center" value="'+(ans.vIn||'')+'" '+(ans.vSub?'disabled':'')+' placeholder="?"><span style="font-size:10px;margin-left:2px">'+ans.vU+'</span></div>';
+  if(!ans.vSub)s+='<div class="br"><button class="bt b5" onclick="subVar()">提交</button></div>';
+  else{
+    if(ans.vOk)s+='<div class="fb good show">✅ 正确！</div>';
+    else s+='<div class="fb hint show">❌ 答案：'+ans.vA+' '+ans.vU+'<br>'+ans.vH+'</div>';
+    s+='<div class="br"><button class="bt b2" onclick="ans.vQ=null;renderL()">🔄 换题</button></div>';
+  }
+  s+='</div>';
+  return s;
+}
+
+// 审判AI (5 error types, 65% chance of error)
+function renderJudge(){
+  let s='';
+  if(!ans.jR)genJ();
+  s+='<span class="tag tag-p">批判性思维</span>';
+  s+='<div class="qa"><div class="q">⚖️ 检查AI的解题过程：</div>';
+  s+='<div style="background:#F8F8FF;border-radius:6px;padding:5px;margin:3px 0;font-size:10px;line-height:1.8;border:1px solid #E0E0F0">';
+  s+='<div style="font-weight:700;margin-bottom:2px">r='+ans.jR+'，h='+ans.jH+'，求S表（π=3.14）</div>';
+  ans.jS.forEach((st,i)=>{
+    const pk=ans.jPk===i,isE=ans.jE&&i===ans.jEi;
+    s+='<div onclick="pickJ('+i+')" style="padding:2px 4px;margin:1px 0;border-radius:4px;cursor:pointer;border:2px solid '+(pk?(isE?'var(--g)':'var(--r)'):'transparent')+';background:'+(pk?(isE?'#E8F5E9':'#FFEBEE'):'transparent')+'">'+
+      (i+1)+'. '+st+'</div>';
+  });
+  s+='<div style="font-weight:700;margin-top:2px">∴ S表 = '+ans.jAns+'</div></div>';
+  if(!ans.jDone){
+    s+='<div style="font-size:9px;color:#666;margin:2px 0">发现错误？点那一步！觉得全对点✅</div>';
+    s+='<div class="br"><button class="bt b4" onclick="jOk()">✅ 全对</button><button class="bt b5" onclick="jErr()">❌ 有错</button></div>';
+  } else {
+    if(ans.jE){
+      if(ans.jPk===ans.jEi)s+='<div class="fb good show">🎉 找到了！'+ans.jEx+'</div>';
+      else if(ans.jSaid)s+='<div class="fb hint show">⚠️ 错在第'+(ans.jEi+1)+'步：'+ans.jEx+'</div>';
+      else s+='<div class="fb hint show">错在第'+(ans.jEi+1)+'步：'+ans.jEx+'</div>';
+    } else {
+      s+=(ans.jSaid?'<div class="fb good show">✅ 没错，AI这次是对的！</div>':'<div class="fb hint show">这次AI确实是对的。</div>');
+    }
+    s+='<div class="br"><button class="bt b2" onclick="newJ()">🔄 再来一题</button></div>';
+  }
+  s+='</div>';
+  return s;
+}
+</script>
+<script>
+// ===== INTERACTION LOGIC =====
+window.setLayer=function(l){layer=l;renderL();draw();};
+window.nextG=function(){if(gStep<2){stop();gStep++;animP=0;anim(.015);}renderL();};
+window.playG=function(){anim(gStep===2?.008:.015);};
+window.rotL=function(){rotEdge='long';anim(.008);};
+window.rotS=function(){rotEdge='short';anim(.008);};
+window.rotBoth=function(){stop();rotEdge='both';animP=1;draw();};
+window.startD=function(){phase='discover';dStep=0;ans={};r=rW;h=rH;up();};
+window.A=function(k,v){ans[k]=v;renderL();
+  if(k==='ez'&&v==='0°竖直→长方形')renderL();
+};
+// Open-ended: bend plan check
+window.checkBendPlan=function(){
+  const el=document.getElementById('bendPlanI');if(!el||!el.value.trim())return;
+  const v=el.value.trim();ans.bendPlanTxt=v;
+  const ok=['展开','剪开','摊开','铺平','展平','打开','拆开','变平','切开','撕开'].some(k=>v.includes(k));
+  ans.bendPlan=ok?'ok':'hint';renderL();
+};
+// Open-ended: link to chapter 6
+window.checkLinkOld=function(){
+  const el=document.getElementById('linkOldI');if(!el||!el.value.trim())return;
+  const v=el.value.trim();ans.linkOldTxt=v;
+  const ok=['切','拼','扇形','长方形','一样','类似','相似','都是','也是','弯','直','曲'].some(k=>v.includes(k));
+  ans.linkOld=ok?'ok':'hint';renderL();
+};
+window.saveGuess=function(){const el=document.getElementById('guessS');if(!el||!el.value)return;ans.guess=el.value;renderL();};
+window.checkFaceThink=function(){
+  const el=document.getElementById('faceThinkI');if(!el||!el.value.trim())return;
+  const v=el.value.trim();ans.faceThinkTxt=v;
+  const ok=['底','圆','侧','面','上','下','周围','弯','曲'].some(k=>v.includes(k));
+  ans.faceThink=ok?'ok':'hint';renderL();
+};
+window.checkReview=function(){
+  const el=document.getElementById('reviewI');if(!el||!el.value.trim())return;
+  const v=el.value.trim();ans.reviewTxt=v;
+  const ok=['剪','展','长方','周长','面积'].some(k=>v.includes(k));
+  ans.reviewOk=ok?'ok':'hint';renderL();
+};
+window.resetCut=function(){cutPts=[];cutDone=false;isCut=false;ans.cutSeen=false;ans.cutAngle=0;animP=0;up();};
+window.playCut=function(){cutDone=true;ans.cutSeen=false;anim(.008,()=>{ans.cutSeen=true;ans.cutN=(ans.cutN||0)+1;renderL();});};
+
+// Open-ended: compare observations after cutting
+window.checkCompare=function(){
+  const el=document.getElementById('compareI');if(!el||!el.value.trim())return;
+  const v=el.value.trim();ans.compareTxt=v;
+  const ok=['面积','一样','不变','形状','不同','长方','平行','歪','正'].some(k=>v.includes(k));
+  ans.compareOk=ok?'ok':'hint';renderL();
+};
+window.checkEasy=function(){
+  const el=document.getElementById('easyI');if(!el||!el.value.trim())return;
+  const v=el.value.trim();ans.easyTxt=v;
+  const ok=['长方','竖直','0','直角','母线','容易','好算','简单'].some(k=>v.includes(k));
+  ans.easyOk=ok?'ok':'hint';renderL();
+};
+window.checkWhyRect=function(){
+  const el=document.getElementById('whyRectI');if(!el||!el.value.trim())return;
+  const v=el.value.trim();ans.whyRectTxt=v;
+  const ok=['垂直','⊥','直角','竖','横','90'].some(k=>v.includes(k));
+  ans.whyRectOk=ok?'ok':'hint';renderL();
+};
+// Open-ended input checks
+window.checkFindL=function(){
+  const el=document.getElementById('findL');if(!el||!el.value.trim())return;
+  const v=el.value.trim();ans.fLt=v;
+  ans.fL=['周长','2πr','2π','一圈','围','圆的周'].some(k=>v.includes(k));
+  if(!ans.fL)ans.fLt=null;renderL();
+};
+window.checkFindW=function(){
+  const el=document.getElementById('findW');if(!el||!el.value.trim())return;
+  const v=el.value.trim();ans.fWt=v;
+  ans.fW=['高','h','上下','竖'].some(k=>v.includes(k));
+  if(!ans.fW)ans.fWt=null;renderL();
+};
+window.checkMathExpr=function(){
+  const el=document.getElementById('mathExpr');if(!el||!el.value.trim())return;
+  const v=el.value.trim();ans.mathExpr=v;
+  ans.mathOk=['底面积','侧面积','2πr','周长'].filter(k=>v.includes(k)).length>=2;
+  renderL();
+};
+window.checkBox=function(){
+  const el=document.getElementById('boxI');if(!el||!el.value)return;
+  const boxS=2*((PI*r)*r+(PI*r)*h+r*h);
+  ans.boxCalc=Math.abs(+el.value-boxS)<2?true:false;
+  renderL();
+};
+window.guessF=function(v){ans.gF=v;renderL();};
+window.checkSt=function(){
+  const i=document.getElementById('stI');if(!i||!i.value)return;
+  ans.stIn=i.value;const sb=PI*r*r,ss=2*PI*r*h;
+  ans.stOk=Math.abs(+i.value-(2*sb+ss))<1;renderL();
+};
+window.recM=function(){
+  if(!ans.mD)ans.mD=[];const c=2*PI*r;
+  ans.mD.push({r:r.toFixed(1),h:h.toFixed(1),len:c.toFixed(2),circ:c.toFixed(2),w:h.toFixed(1)});renderL();
+};
+window.startUnfold=function(){stop();unfoldP=0;animating=true;(function s(){unfoldP+=.02;if(unfoldP>=1){unfoldP=1;animating=false;}draw();if(animating)aid=requestAnimationFrame(s);})();};
+window.recD=function(){if(records.length>=10)return;records.push({r:r.toFixed(1),h:h.toFixed(1),st:(PI*r*r*2+2*PI*r*h).toFixed(2)});renderL();};
+
+// Red layer interactions
+window.subCalc=function(){const i=document.getElementById('cI');if(!i||!i.value)return;ans.cIn=i.value;ans.cSub=true;ans.cOk=Math.abs(+i.value-(2*3.14*ans.cR*ans.cR+2*3.14*ans.cR*ans.cH))<1;renderL();};
+window.newCalc=function(){ans.cR=null;renderL();};
+window.subVar=function(){const i=document.getElementById('vI');if(!i||!i.value)return;ans.vIn=i.value;ans.vSub=true;ans.vOk=Math.abs(+i.value-ans.vA)<2;renderL();};
+window.pickJ=function(i){if(ans.jDone)return;ans.jPk=i;renderL();};
+window.jOk=function(){ans.jDone=true;ans.jSaid=true;renderL();};
+window.jErr=function(){ans.jDone=true;ans.jSaid=false;renderL();};
+window.newJ=function(){ans.jR=null;genJ();ans.jDone=false;ans.jPk=null;ans.jSaid=null;renderL();};
+
+// Generate judge problem (5 error types, 65% error rate)
+function genJ(){
+  const jr=Math.floor(Math.random()*5)+2,jh=Math.floor(Math.random()*8)+3;
+  ans.jR=jr;ans.jH=jh;
+  const sb=3.14*jr*jr,ss=2*3.14*jr*jh,hasE=Math.random()<.65;
+  ans.jE=hasE;
+  if(hasE){
+    const t=Math.floor(Math.random()*6);
+    if(t===0){// Missing one bottom
+      ans.jS=['S底=3.14×'+jr+'²='+sb.toFixed(2),'S侧=2×3.14×'+jr+'×'+jh+'='+ss.toFixed(2),'S表=S底+S侧='+(sb+ss).toFixed(2)];
+      ans.jEi=2;ans.jEx='应该 2×S底+S侧！漏了一个底面';ans.jAns=(sb+ss).toFixed(2);
+    } else if(t===1){// Missing coefficient 2 in lateral
+      const ws=3.14*jr*jh;
+      ans.jS=['S底=3.14×'+jr+'²='+sb.toFixed(2),'S侧=3.14×'+jr+'×'+jh+'='+ws.toFixed(2),'S表=2×'+sb.toFixed(2)+'+'+ws.toFixed(2)+'='+(2*sb+ws).toFixed(2)];
+      ans.jEi=1;ans.jEx='S侧应该是 2πrh，漏了系数2';ans.jAns=(2*sb+ws).toFixed(2);
+    } else if(t===2){// r² wrong
+      const wb=3.14*2*jr;
+      ans.jS=['S底=3.14×2×'+jr+'='+wb.toFixed(2),'S侧=2×3.14×'+jr+'×'+jh+'='+ss.toFixed(2),'S表=2×'+wb.toFixed(2)+'+'+ss.toFixed(2)+'='+(2*wb+ss).toFixed(2)];
+      ans.jEi=0;ans.jEx='r²=r×r='+jr+'×'+jr+'='+(jr*jr)+'，不是2r！';ans.jAns=(2*wb+ss).toFixed(2);
+    } else if(t===3){// Volume confusion
+      const vol=3.14*jr*jr*jh;
+      ans.jS=['S底=3.14×'+jr+'²='+sb.toFixed(2),'V=3.14×'+jr+'²×'+jh+'='+vol.toFixed(2),'S表=2×'+sb.toFixed(2)+'+'+vol.toFixed(2)+'='+(2*sb+vol).toFixed(2)];
+      ans.jEi=1;ans.jEx='第2步算的是体积V，不是侧面积S侧！S侧=2πrh='+ss.toFixed(2);ans.jAns=(2*sb+vol).toFixed(2);
+    } else if(t===4){// Unit error
+      ans.jS=['S底=3.14×'+jr+'²='+sb.toFixed(2)+' cm','S侧=2×3.14×'+jr+'×'+jh+'='+ss.toFixed(2)+' cm','S表='+(2*sb+ss).toFixed(2)+' cm'];
+      ans.jEi=0;ans.jEx='面积的单位应该是 cm²，不是 cm！';ans.jAns=(2*sb+ss).toFixed(2)+' cm';
+    } else {// Reasoning error: "去掉一个底面=表面积÷3"
+      const wrongAns=((2*sb+ss)/3*2).toFixed(2);
+      ans.jS=['S表=2×'+sb.toFixed(2)+'+'+ss.toFixed(2)+'='+(2*sb+ss).toFixed(2),'去掉一个底面：圆柱有3个面，去掉1个=剩2/3','无盖圆柱S='+(2*sb+ss).toFixed(2)+'×2/3='+wrongAns];
+      ans.jEi=2;ans.jEx='错！3个面的面积不相等，不能简单÷3。无盖=S表-1个底面积='+(sb+ss).toFixed(2);ans.jAns=wrongAns;
+    }
+  } else {
+    ans.jS=['S底=3.14×'+jr+'²='+sb.toFixed(2)+' cm²','S侧=2×3.14×'+jr+'×'+jh+'='+ss.toFixed(2)+' cm²','S表=2×'+sb.toFixed(2)+'+'+ss.toFixed(2)+'='+(2*sb+ss).toFixed(2)+' cm²'];
+    ans.jEi=-1;ans.jAns=(2*sb+ss).toFixed(2)+' cm²';
+  }
+}
+</script>
+<script>
+// ===== CANVAS DRAWING =====
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  if(layer==='yellow'){
+    if(phase==='scene')drawScene();
+    else if(phase==='gen')drawGen();
+    else if(dStep===0)drawFaceFind();
+    else if(dStep===1)drawCutCanvas();
+    else if(dStep===6&&ans.pathChoice==='cut')drawCutPath();
+    else if(dStep===7||dStep===8)drawSummary();
+    else drawUnfold();
+  } else if(layer==='green'){
+    unfoldP<1?drawUnfold():draw3D();
+  } else {
+    draw3D();
+  }
+}
+
+function drawCyl(cx,cy,rr,hh,ey,col,fc){
+  // Bottom ellipse
+  ctx.beginPath();ctx.ellipse(cx,cy+hh/2,rr,ey,0,0,PI*2);ctx.fillStyle=fc;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+  // Side
+  ctx.beginPath();ctx.moveTo(cx-rr,cy-hh/2);ctx.lineTo(cx-rr,cy+hh/2);
+  ctx.ellipse(cx,cy+hh/2,rr,ey,0,PI,0,true);ctx.lineTo(cx+rr,cy-hh/2);
+  ctx.fillStyle=fc;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+  // Top ellipse
+  ctx.beginPath();ctx.ellipse(cx,cy-hh/2,rr,ey,0,0,PI*2);ctx.fillStyle=fc;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+}
+
+// Scene: cup with question mark
+function drawScene(){
+  const cx=W/2,cy=H/2,sc=40,rr=4*sc,hh=6*sc,ey=rr*.3;
+  drawCyl(cx,cy,rr,hh,ey,'#2E86AB','rgba(46,134,171,.15)');
+  // Dashed overlay for "sticker"
+  ctx.fillStyle='rgba(241,143,1,.08)';ctx.fillRect(cx-rr-5,cy-hh/2,rr*2+10,hh);
+  ctx.strokeStyle='#F18F01';ctx.lineWidth=2;ctx.setLineDash([8,4]);
+  ctx.strokeRect(cx-rr-5,cy-hh/2,rr*2+10,hh);ctx.setLineDash([]);
+  ctx.fillStyle='#F18F01';ctx.font='bold 60px sans-serif';ctx.textAlign='center';ctx.fillText('?',cx,cy+20);
+  ctx.fillStyle='#2C3E50';ctx.font='bold 22px sans-serif';ctx.fillText('需要多大的贴纸？',cx,100);
+  ctx.fillStyle='#666';ctx.font='16px sans-serif';ctx.fillText('给圆柱形水杯做一件"外衣"',cx,H-50);
+  // Cup handle hint
+  ctx.strokeStyle='#2E86AB';ctx.lineWidth=3;ctx.beginPath();
+  ctx.arc(cx+rr+30,cy,40,-.5*PI,.5*PI);ctx.stroke();
+}
+
+// Face finding: clickable 3D cylinder
+function drawFaceFind(){
+  const cx=W/2,cy=H/2,sc=38,rr=r*sc,hh=h*sc,ey=rr*.35,f=ans.faces||[];
+  // Bottom
+  ctx.beginPath();ctx.ellipse(cx,cy+hh/2,rr,ey,0,0,PI*2);
+  ctx.fillStyle=f.includes('下底')?'rgba(46,134,171,.6)':'rgba(200,200,200,.2)';ctx.fill();
+  ctx.strokeStyle=f.includes('下底')?'#2E86AB':'#ccc';ctx.lineWidth=2;ctx.stroke();
+  if(f.includes('下底')){ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('下底 ✅',cx,cy+hh/2+5);}
+  // Side
+  ctx.beginPath();ctx.moveTo(cx-rr,cy-hh/2);ctx.lineTo(cx-rr,cy+hh/2);
+  ctx.ellipse(cx,cy+hh/2,rr,ey,0,PI,0,true);ctx.lineTo(cx+rr,cy-hh/2);
+  ctx.fillStyle=f.includes('侧面')?'rgba(241,143,1,.4)':'rgba(200,200,200,.15)';ctx.fill();
+  ctx.strokeStyle=f.includes('侧面')?'#F18F01':'#ccc';ctx.lineWidth=2;ctx.stroke();
+  if(f.includes('侧面')){ctx.fillStyle='#F18F01';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText('侧面 ✅',cx,cy);}
+  // Top
+  ctx.beginPath();ctx.ellipse(cx,cy-hh/2,rr,ey,0,0,PI*2);
+  ctx.fillStyle=f.includes('上底')?'rgba(46,134,171,.7)':'rgba(200,200,200,.2)';ctx.fill();
+  ctx.strokeStyle=f.includes('上底')?'#2E86AB':'#ccc';ctx.lineWidth=2;ctx.stroke();
+  if(f.includes('上底')){ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('上底 ✅',cx,cy-hh/2+5);}
+  // Instruction
+  ctx.fillStyle='#2C3E50';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+  ctx.fillText('👆 点击圆柱上的每一个面',cx,70);
+}
+
+// Genesis: point→line→surface→rotation
+function drawGen(){
+  const t=Math.min(animP,1);
+  if(gStep===0){
+    // Point → Line
+    const ax=W*.35,y0=H*.25,y1=H*.75,dY=y0+(y1-y0)*t;
+    ctx.setLineDash([6,4]);ctx.strokeStyle='#ccc';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(ax,y0-40);ctx.lineTo(ax,y1+40);ctx.stroke();ctx.setLineDash([]);
+    if(t>0){ctx.strokeStyle='#2E86AB';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ax,y0);ctx.lineTo(ax,dY);ctx.stroke();}
+    ctx.beginPath();ctx.arc(ax,dY,10,0,PI*2);ctx.fillStyle='#E74C3C';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#2C3E50';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.fillText('点动成线',W*.65,H*.4);
+    ctx.font='16px sans-serif';ctx.fillStyle='#888';ctx.fillText('0维 → 1维',W*.65,H*.4+30);
+  } else if(gStep===1){
+    // Line → Surface
+    const ax=W*.25,rw=rW*36,rh=rH*36,y0=H/2-rh/2,sx=ax+rw*t;
+    if(t>0){ctx.fillStyle='rgba(46,134,171,.12)';ctx.fillRect(ax,y0,rw*t,rh);
+      ctx.strokeStyle='#2E86AB';ctx.lineWidth=2;ctx.strokeRect(ax,y0,rw*t,rh);}
+    ctx.strokeStyle='#2E86AB';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ax,y0);ctx.lineTo(ax,y0+rh);ctx.stroke();
+    ctx.strokeStyle='#E74C3C';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(sx,y0);ctx.lineTo(sx,y0+rh);ctx.stroke();
+    ctx.fillStyle='#2C3E50';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.fillText('线动成面',W*.7,H*.35);
+    ctx.font='16px sans-serif';ctx.fillStyle='#888';ctx.fillText('1维 → 2维',W*.7,H*.35+30);
+  } else {
+    // Surface → Solid (rotation)
+    if(rotEdge==='both'){
+      const sc=22;
+      drawCyl(W*.28,H/2,rW*sc,rH*sc,rW*sc*.28,'#2E86AB','rgba(46,134,171,.2)');
+      drawCyl(W*.72,H/2,rH*sc,rW*sc,rH*sc*.28,'#E74C3C','rgba(231,76,60,.15)');
+      ctx.font='bold 16px sans-serif';ctx.textAlign='center';
+      ctx.fillStyle='#2E86AB';ctx.fillText('绕长边 r='+rW+' h='+rH,W*.28,80);
+      ctx.fillStyle='#E74C3C';ctx.fillText('绕短边 r='+rH+' h='+rW,W*.72,80);
+      ctx.fillStyle='#999';ctx.font='bold 40px sans-serif';ctx.fillText('VS',W/2,H/2);
+    } else {
+      const isL=rotEdge==='long',cR=isL?rW:rH,cH=isL?rH:rW;
+      const sc=30,rr=cR*sc,hh=cH*sc,ey=rr*.3,ax=W*.3,cy=H/2;
+      const ang=t*PI*2,col=isL?'#2E86AB':'#E74C3C';
+      // Axis
+      ctx.setLineDash([6,4]);ctx.strokeStyle='#999';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(ax,cy-hh/2-60);ctx.lineTo(ax,cy+hh/2+60);ctx.stroke();ctx.setLineDash([]);
+      // Axis edge (always visible)
+      ctx.strokeStyle=col;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ax,cy-hh/2);ctx.lineTo(ax,cy+hh/2);ctx.stroke();
+
+      if(t>=1){
+        drawCyl(ax,cy,rr,hh,ey,col,'rgba('+(isL?'46,134,171':'231,76,60')+',.2)');
+      } else if(t>.01){
+        // Draw swept surface (面动成体) - show the area the rectangle has swept through
+        // Top ellipse arc (partial)
+        ctx.strokeStyle=col+'60';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.ellipse(ax,cy-hh/2,rr,ey,0,PI,PI-ang,true);ctx.stroke();
+        // Bottom ellipse arc (partial)
+        ctx.beginPath();ctx.ellipse(ax,cy+hh/2,rr,ey,0,PI,PI-ang,true);ctx.stroke();
+        
+        // Fill the swept surface area
+        ctx.fillStyle='rgba('+(isL?'46,134,171':'231,76,60')+',.08)';
+        ctx.beginPath();
+        // Top arc
+        ctx.ellipse(ax,cy-hh/2,rr,ey,0,PI,PI-ang,true);
+        // Right side line down
+        const cosEnd=Math.cos(PI-ang),sinEnd=Math.sin(PI-ang);
+        ctx.lineTo(ax+rr*cosEnd,cy+hh/2-ey*sinEnd);
+        // Bottom arc back
+        ctx.ellipse(ax,cy+hh/2,rr,ey,0,PI-ang,PI,false);
+        // Left side line up
+        ctx.lineTo(ax-rr,cy-hh/2);
+        ctx.closePath();ctx.fill();
+        
+        // Side lines
+        ctx.strokeStyle=col+'40';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(ax-rr,cy-hh/2);ctx.lineTo(ax-rr,cy+hh/2);ctx.stroke();
+        
+        // Current rectangle position (the rotating edge)
+        ctx.strokeStyle='#E74C3C';ctx.lineWidth=3;
+        ctx.beginPath();
+        ctx.moveTo(ax+rr*cosEnd,cy-hh/2-ey*sinEnd);
+        ctx.lineTo(ax+rr*cosEnd,cy+hh/2-ey*sinEnd);
+        ctx.stroke();
+        
+        // Connect rotating edge to axis with dashed lines
+        ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.moveTo(ax,cy-hh/2);ctx.lineTo(ax+rr*cosEnd,cy-hh/2-ey*sinEnd);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(ax,cy+hh/2);ctx.lineTo(ax+rr*cosEnd,cy+hh/2-ey*sinEnd);ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Labels
+      ctx.fillStyle='#2C3E50';ctx.font='bold 24px sans-serif';ctx.textAlign='center';
+      ctx.fillText((isL?'绕长边':'绕短边')+'旋转',W*.7,100);
+      ctx.font='16px sans-serif';ctx.fillStyle='#888';ctx.fillText('2维 → 3维：面动成体',W*.7,130);
+      if(t>0&&t<1){
+        ctx.fillStyle=col;ctx.font='bold 16px sans-serif';
+        ctx.fillText('已旋转 '+(ang*180/PI).toFixed(0)+'°',W*.7,170);
+      }
+      if(t>=1){
+        ctx.fillStyle=col;ctx.font='15px sans-serif';
+        ctx.fillText('r='+cR+' h='+cH,W*.7,170);
+        ctx.fillText('V='+(PI*cR*cR*cH).toFixed(1)+' cm³',W*.7,195);
+      }
+    }
+  }
+}
+</script>
+<script>
+// ===== CUT + UNFOLD + 3D DRAWING =====
+
+// Free-draw cut on cylinder with synchronized unfold
+function drawCutCanvas(){
+  const t=Math.min(animP,1),sc=30,rr=r*sc,hh=h*sc,cx=W/2,cy=H/2,flatW=2*PI*r*sc;
+  // 剪刀角度（从 ans.cutAngle 获取，默认0=竖直）
+  const angle=ans.cutAngle||0; // 度数，0=竖直，正=向右倾斜
+  const angleRad=angle*PI/180;
+
+  if(t===0||!cutDone){
+    // ===== 显示圆柱 + 可旋转的剪刀 =====
+    drawCyl(cx,cy,rr,hh,rr*.3,'#2E86AB','rgba(46,134,171,.25)');
+
+    // 剪刀线预览（虚线，画在圆柱正面偏右位置）
+    const cutX=cx+rr*0.6; // 画在圆柱正面，不在最边缘
+    const offsetY=Math.tan(angleRad)*hh/2;
+    const topX=cutX-offsetY*0.5;
+    const botX=cutX+offsetY*0.5;
+    ctx.strokeStyle='#E74C3C';ctx.lineWidth=3;ctx.setLineDash([8,5]);
+    ctx.beginPath();
+    ctx.moveTo(topX,cy-hh/2);
+    ctx.lineTo(botX,cy+hh/2);
+    ctx.stroke();ctx.setLineDash([]);
+    ctx.stroke();ctx.setLineDash([]);
+
+    // ✂️ 图标在线的中间
+    const midX=(topX+botX)/2;
+    ctx.save();ctx.translate(midX,cy);
+    ctx.rotate(angleRad);
+    ctx.fillStyle='#E74C3C';ctx.font='28px sans-serif';ctx.textAlign='center';
+    ctx.fillText('✂️',0,0);
+    ctx.restore();
+
+    // 角度标注
+    ctx.fillStyle='#E74C3C';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+    ctx.fillText('剪刀角度：'+angle+'°',cx,cy+hh/2+40);
+    if(angle===0)ctx.fillText('（沿母线/竖直）',cx,cy+hh/2+58);
+    else if(Math.abs(angle)<=20)ctx.fillText('（接近竖直）',cx,cy+hh/2+58);
+    else if(Math.abs(angle)<=50)ctx.fillText('（斜着剪）',cx,cy+hh/2+58);
+    else ctx.fillText('（大角度倾斜）',cx,cy+hh/2+58);
+
+    // 提示
+    ctx.fillStyle='#2C3E50';ctx.font='bold 16px sans-serif';
+    ctx.fillText('✂️ 调整剪刀角度，然后点"剪开"',cx,70);
+
+    if(cutDone){ctx.fillStyle='#27AE60';ctx.font='bold 16px sans-serif';ctx.fillText('✅ 点"剪开展平"',cx,H-40);}
+  } else {
+    // ===== 剪开 + 摊平动画 =====
+    const bend=(1-t)*PI;
+    const flatH=hh;
+    // 根据角度计算展开后的形状偏移
+    const skew=Math.tan(angleRad)*flatH; // 平行四边形的偏移量
+
+    if(bend>0.02){
+      // 圆筒摊平中
+      const bendR=flatW/(2*bend);
+      const startA=PI/2-bend,endA=PI/2+bend;
+      ctx.fillStyle='rgba(241,143,1,.25)';ctx.strokeStyle='#F18F01';ctx.lineWidth=2;
+      ctx.beginPath();
+      for(let a=startA;a<=endA;a+=0.02){
+        const x=cx+Math.cos(a)*(bendR+flatH/2);
+        const y=cy-Math.sin(a)*(bendR+flatH/2)+bendR;
+        if(a===startA)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      for(let a=endA;a>=startA;a-=0.02){
+        const x=cx+Math.cos(a)*(bendR-flatH/2);
+        const y=cy-Math.sin(a)*(bendR-flatH/2)+bendR;
+        ctx.lineTo(x,y);
+      }
+      ctx.closePath();ctx.fill();ctx.stroke();
+      // 剪口红线
+      ctx.strokeStyle='#E74C3C';ctx.lineWidth=2;ctx.setLineDash([5,3]);
+      ctx.beginPath();
+      ctx.moveTo(cx+Math.cos(endA)*(bendR+flatH/2),cy-Math.sin(endA)*(bendR+flatH/2)+bendR);
+      ctx.lineTo(cx+Math.cos(endA)*(bendR-flatH/2),cy-Math.sin(endA)*(bendR-flatH/2)+bendR);
+      ctx.stroke();ctx.setLineDash([]);
+    } else {
+      // 完全展开：根据角度画不同形状
+      const left=(W-flatW)/2,top=cy-flatH/2;
+      const sk=skew*t; // 偏移随展开渐变
+      ctx.fillStyle='rgba(241,143,1,.25)';ctx.strokeStyle='#F18F01';ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(left+sk/2,top);        // 左上（偏移）
+      ctx.lineTo(left+flatW+sk/2,top);  // 右上（偏移）
+      ctx.lineTo(left+flatW-sk/2,top+flatH); // 右下
+      ctx.lineTo(left-sk/2,top+flatH);  // 左下
+      ctx.closePath();ctx.fill();ctx.stroke();
+      // 剪口红线（左右两边）
+      ctx.strokeStyle='#E74C3C';ctx.lineWidth=2.5;ctx.setLineDash([5,3]);
+      ctx.beginPath();ctx.moveTo(left+flatW+sk/2,top);ctx.lineTo(left+flatW-sk/2,top+flatH);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(left+sk/2,top);ctx.lineTo(left-sk/2,top+flatH);ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 标题和反馈
+    ctx.fillStyle='#2C3E50';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+    if(t<1){
+      ctx.fillText('✂️ 剪开后，纸正在摊平...',cx,50);
+    } else {
+      ctx.fillText('展开完成！',cx,50);
+      const absAngle=Math.abs(angle);
+      ctx.fillStyle='#F18F01';ctx.font='14px sans-serif';
+      ctx.fillText('面积 = '+(2*PI*r*h).toFixed(2)+' cm²（不管什么角度都一样）',cx,H-15);
+      if(absAngle<=5){
+        ctx.fillStyle='#27AE60';ctx.font='bold 16px sans-serif';
+        ctx.fillText('👍 竖直剪('+angle+'°) → 长方形！四个直角，最好算',cx,H-50);
+      } else if(absAngle<=25){
+        ctx.fillStyle='#8E44AD';ctx.font='bold 14px sans-serif';
+        ctx.fillText('斜剪('+angle+'°) → 接近长方形的平行四边形',cx,H-65);
+        ctx.fillStyle='#666';ctx.font='13px sans-serif';
+        ctx.fillText('🤔 有点歪了，面积还好算吗？试试调到0°看看',cx,H-45);
+      } else {
+        ctx.fillStyle='#E74C3C';ctx.font='bold 14px sans-serif';
+        ctx.fillText('大角度斜剪('+angle+'°) → 很歪的平行四边形',cx,H-80);
+        ctx.fillStyle='#666';ctx.font='13px sans-serif';
+        ctx.fillText('🤔 这个形状不好算！角度越大越歪',cx,H-58);
+        ctx.fillText('想想：什么角度剪出来的形状最"正"？',cx,H-38);
+      }
+    }
+  }
+}
+
+// 纵切法可视化：圆柱→长方体
+function drawCutPath(){
+  const cx=W/2,cy=H/2,sc=30,rr=r*sc,hh=h*sc;
+  const boxL=PI*r*sc,boxW=r*sc,boxH=hh;
+  // 左侧：圆柱 + 纵切线
+  const lcx=W*.28,lcy=cy;
+  drawCyl(lcx,lcy,rr,hh,rr*.3,'#2E86AB','rgba(46,134,171,.2)');
+  // 纵切虚线
+  ctx.strokeStyle='#E74C3C';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+  ctx.beginPath();ctx.moveTo(lcx,lcy-hh/2);ctx.lineTo(lcx,lcy+hh/2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(lcx,lcy-hh/2);ctx.lineTo(lcx+rr,lcy-hh/2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(lcx,lcy+hh/2);ctx.lineTo(lcx+rr,lcy+hh/2);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#E74C3C';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+  ctx.fillText('纵切',lcx-rr-20,lcy);
+  // 箭头
+  ctx.fillStyle='#666';ctx.font='bold 36px sans-serif';ctx.textAlign='center';
+  ctx.fillText('→',W*.48,cy);
+  ctx.font='12px sans-serif';ctx.fillText('拼成',W*.48,cy+25);
+  // 右侧：长方体（简化透视）
+  const rcx=W*.72,rcy=cy;
+  const bx=rcx-boxL/2,by=rcy-boxH/2,ox=boxW*.4,oy=boxW*.3;
+  // 前面
+  ctx.fillStyle='rgba(241,143,1,.25)';ctx.strokeStyle='#F18F01';ctx.lineWidth=2;
+  ctx.fillRect(bx,by,boxL,boxH);ctx.strokeRect(bx,by,boxL,boxH);
+  // 顶面
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+ox,by-oy);ctx.lineTo(bx+boxL+ox,by-oy);ctx.lineTo(bx+boxL,by);ctx.closePath();
+  ctx.fillStyle='rgba(46,134,171,.3)';ctx.fill();ctx.strokeStyle='#2E86AB';ctx.stroke();
+  // 右面
+  ctx.beginPath();ctx.moveTo(bx+boxL,by);ctx.lineTo(bx+boxL+ox,by-oy);ctx.lineTo(bx+boxL+ox,by+boxH-oy);ctx.lineTo(bx+boxL,by+boxH);ctx.closePath();
+  ctx.fillStyle='rgba(142,68,173,.2)';ctx.fill();ctx.strokeStyle='#8E44AD';ctx.stroke();
+  // 多出的两个面标记（红色虚线）
+  if(ans.extraFace){
+    ctx.fillStyle='rgba(231,76,60,.15)';
+    ctx.fillRect(bx+boxL,by,1,boxH);
+    ctx.beginPath();ctx.moveTo(bx+boxL+ox,by-oy);ctx.lineTo(bx+boxL+ox,by+boxH-oy);
+    ctx.strokeStyle='#E74C3C';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#E74C3C';ctx.font='bold 11px sans-serif';
+    ctx.fillText('多出的面',bx+boxL+ox+30,rcy);
+  }
+  // 标注
+  ctx.fillStyle='#F18F01';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+  ctx.fillText('长=πr='+(PI*r).toFixed(1),rcx,by+boxH+20);
+  ctx.fillStyle='#2E86AB';ctx.fillText('宽=r='+r,rcx+boxL/2+ox/2+20,by-oy-8);
+  ctx.fillStyle='#8E44AD';
+  ctx.save();ctx.translate(bx+boxL+ox+15,rcy);ctx.rotate(-PI/2);
+  ctx.fillText('高=h='+h,0,0);ctx.restore();
+  // 标题
+  ctx.fillStyle='#2C3E50';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+  ctx.fillText('🔪 纵切法：圆柱 → 长方体',cx,40);
+  ctx.font='14px sans-serif';ctx.fillStyle='#888';
+  ctx.fillText('三维 → 三维：把新立体变成熟悉的立体',cx,65);
+}
+
+// 总结画面：展示公式和两条路径
+function drawSummary(){
+  const cx=W/2,cy=H/2;
+  // 中间大公式
+  ctx.fillStyle='#2E86AB';ctx.font='bold 36px sans-serif';ctx.textAlign='center';
+  ctx.fillText('S表 = 2πr² + 2πrh',cx,180);
+  // 两条路径
+  ctx.fillStyle='#F18F01';ctx.font='bold 16px sans-serif';
+  ctx.fillText('展开法（3D→2D）',W*.3,280);
+  ctx.fillStyle='#8E44AD';
+  ctx.fillText('纵切法（3D→3D）',W*.7,280);
+  // 展开法示意
+  const sc=18,rr=r*sc,hh=h*sc,circ=2*PI*r*sc;
+  // 小长方形
+  const lx=W*.3-circ/2,ly=320;
+  ctx.fillStyle='rgba(241,143,1,.3)';ctx.strokeStyle='#F18F01';ctx.lineWidth=1.5;
+  ctx.fillRect(lx,ly,circ,hh);ctx.strokeRect(lx,ly,circ,hh);
+  // 两个小圆
+  ctx.beginPath();ctx.arc(W*.3-rr-15,ly+hh+rr+15,rr,0,PI*2);
+  ctx.fillStyle='rgba(46,134,171,.4)';ctx.fill();ctx.strokeStyle='#2E86AB';ctx.stroke();
+  ctx.beginPath();ctx.arc(W*.3+rr+15,ly+hh+rr+15,rr,0,PI*2);
+  ctx.fillStyle='rgba(46,134,171,.4)';ctx.fill();ctx.strokeStyle='#2E86AB';ctx.stroke();
+  // 纵切法示意：小长方体
+  const bL=PI*r*sc,bW=r*sc,bH=hh;
+  const bx2=W*.7-bL/2,by2=320,ox2=bW*.35,oy2=bW*.25;
+  ctx.fillStyle='rgba(241,143,1,.25)';ctx.strokeStyle='#F18F01';ctx.lineWidth=1.5;
+  ctx.fillRect(bx2,by2,bL,bH);ctx.strokeRect(bx2,by2,bL,bH);
+  ctx.beginPath();ctx.moveTo(bx2,by2);ctx.lineTo(bx2+ox2,by2-oy2);ctx.lineTo(bx2+bL+ox2,by2-oy2);ctx.lineTo(bx2+bL,by2);ctx.closePath();
+  ctx.fillStyle='rgba(46,134,171,.25)';ctx.fill();ctx.strokeStyle='#2E86AB';ctx.stroke();
+  ctx.beginPath();ctx.moveTo(bx2+bL,by2);ctx.lineTo(bx2+bL+ox2,by2-oy2);ctx.lineTo(bx2+bL+ox2,by2+bH-oy2);ctx.lineTo(bx2+bL,by2+bH);ctx.closePath();
+  ctx.fillStyle='rgba(142,68,173,.2)';ctx.fill();ctx.strokeStyle='#8E44AD';ctx.stroke();
+  // 等号
+  ctx.fillStyle='#27AE60';ctx.font='bold 28px sans-serif';ctx.textAlign='center';
+  ctx.fillText('=',cx,ly+hh/2+10);
+  // 底部总结
+  ctx.fillStyle='#27AE60';ctx.font='bold 16px sans-serif';
+  ctx.fillText('殊途同归：两条路，同一个公式',cx,ly+hh+rr*2+60);
+  ctx.fillStyle='#888';ctx.font='14px sans-serif';
+  ctx.fillText('以直代曲 · 转化思想 · 多元联结',cx,ly+hh+rr*2+85);
+}
+
+// Standard unfold with progressive label reveal
+function drawUnfold(){
+  const sb=PI*r*r,ss=2*PI*r*h,c=2*PI*r,sc=28,rr=r*sc,circ=c*sc,hh=h*sc;
+  const t=unfoldP,topY=80+rr,rT=topY+rr+50,rL=(W-circ)/2;
+  // Rectangle (side surface)
+  ctx.fillStyle='rgba(241,143,1,.4)';ctx.strokeStyle='#F18F01';ctx.lineWidth=2;
+  if(t<1){
+    const cx2=W/2,cy2=rT+hh/2,bend=(1-t)*PI;
+    if(bend>.01){
+      const bR=circ/(2*bend),sA=PI/2-bend,eA=PI/2+bend;
+      ctx.beginPath();
+      for(let a=sA;a<=eA;a+=.02){
+        const x=cx2+Math.cos(a)*(bR+hh/2),y=cy2-Math.sin(a)*(bR+hh/2)+bR;
+        if(a===sA)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      for(let a=eA;a>=sA;a-=.02){
+        const x=cx2+Math.cos(a)*(bR-hh/2),y=cy2-Math.sin(a)*(bR-hh/2)+bR;
+        ctx.lineTo(x,y);
+      }
+      ctx.closePath();ctx.fill();ctx.stroke();
+    }
+  } else {
+    ctx.fillRect(rL,rT,circ,hh);ctx.strokeRect(rL,rT,circ,hh);
+    // Progressive labels based on dStep and student discovery
+    if(layer==='green'||ans.fL===true){
+      ctx.fillStyle='#F18F01';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+      ctx.fillText('长 = 2πr = '+c.toFixed(1),W/2,rT-8);
+    } else if(dStep>=2){
+      ctx.fillStyle='#F18F01';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+      ctx.fillText('长 = ❓（你来发现！）',W/2,rT-10);
+    } else {
+      ctx.fillStyle='#F18F01';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+      ctx.fillText('长 = ❓',W/2,rT-10);
+    }
+    if(layer==='green'||ans.fW===true){
+      ctx.save();ctx.translate(rL-14,rT+hh/2);ctx.rotate(-PI/2);
+      ctx.fillStyle='#8E44AD';ctx.font='bold 14px sans-serif';ctx.fillText('宽 = h = '+h,0,0);ctx.restore();
+    } else if(dStep>=2){
+      ctx.save();ctx.translate(rL-16,rT+hh/2);ctx.rotate(-PI/2);
+      ctx.fillStyle='#8E44AD';ctx.font='bold 18px sans-serif';ctx.fillText('宽 = ❓',0,0);ctx.restore();
+    }
+    if(layer==='green'||dStep>=4){
+      ctx.fillStyle='#F18F01';ctx.font='bold 16px sans-serif';ctx.textAlign='center';
+      ctx.fillText('S侧 = '+ss.toFixed(2),W/2,rT+hh/2+8);
+    }
+  }
+  // Two circles (top and bottom)
+  const gap=40,c1=W/2-rr-gap,c2=W/2+rr+gap;
+  [c1,c2].forEach((cx,i)=>{
+    ctx.beginPath();ctx.arc(cx,topY,rr,0,PI*2);
+    ctx.fillStyle=i?'rgba(46,134,171,.5)':'rgba(46,134,171,.7)';ctx.fill();
+    ctx.strokeStyle='#2E86AB';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#2C3E50';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText(i?'下底':'上底',cx,topY+rr+18);
+    if(layer==='green'||dStep>=5){
+      ctx.fillStyle='#2E86AB';ctx.font='12px sans-serif';
+      ctx.fillText('S = πr² = '+sb.toFixed(2),cx,topY+rr+35);
+    }
+  });
+}
+
+// Labeled 3D cylinder
+function draw3D(){
+  const cx=W/2,cy=H/2,sc=38,rr=r*sc,hh=h*sc,ey=rr*.35;
+  drawCyl(cx,cy,rr,hh,ey,'#2E86AB','rgba(46,134,171,.3)');
+  // Radius line
+  ctx.setLineDash([4,4]);ctx.strokeStyle='#E74C3C';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(cx,cy-hh/2);ctx.lineTo(cx+rr,cy-hh/2);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#E74C3C';ctx.font='bold 18px sans-serif';ctx.textAlign='center';
+  ctx.fillText('r = '+r.toFixed(1),cx+rr/2,cy-hh/2-12);
+  // Height line
+  ctx.setLineDash([4,4]);ctx.strokeStyle='#8E44AD';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(cx+rr+30,cy-hh/2);ctx.lineTo(cx+rr+30,cy+hh/2);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#8E44AD';ctx.font='bold 18px sans-serif';
+  ctx.fillText('h = '+h.toFixed(1),cx+rr+60,cy);
+  // Surface area display
+  if(layer==='green'){
+    const sb=PI*r*r,ss=2*PI*r*h,st=2*sb+ss;
+    ctx.fillStyle='rgba(0,0,0,.6)';ctx.font='bold 16px sans-serif';ctx.textAlign='center';
+    ctx.fillText('S表 = '+(st).toFixed(2)+' cm²',cx,cy+hh/2+ey+40);
+  }
+}
+
+// ===== INIT =====
+window.resetAll=function(){
+  if(!confirm('确定要重新开始吗？所有探究进度将清零。'))return;
+  layer='yellow';r=4;h=6;rW=4;rH=6;
+  gStep=0;dStep=-1;phase='scene';
+  animP=0;animating=false;stop();rotEdge='long';
+  cutPts=[];isCut=false;cutDone=false;
+  unfoldP=1;records=[];ans={};redMode='calc';greenTask=0;
+  up();
+};
+up();
+</script>
+
+</body>
+</html>
